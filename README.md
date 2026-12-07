@@ -19,3 +19,6 @@ The public landing at `/` introduces the recovery scenario. `/workspace` is the 
 
 ## V3 — Semester feasibility
 The semester forecast calculates the minimum attendance required by the end of the estimated remaining classes, maximum hypothetical absences, achievable best case and projected final attendance. Estimates are explicitly not official allowances. Compare options without changing recorded attendance. Download a plain-text action plan locally. No new runtime dependencies or external service access.
+
+## V4 — Calendar, attendance analytics and adaptive appearance
+Legacy relative deadlines migrate to fixed local calendar dates on first load. Date urgency refreshes on focus and every 30 seconds while open. Calendar browsing is local, not connected to Google Calendar. Attendance snapshots begin at migration or record creation; at most 100 per subject, with actual updates shown as a trend. Light, dark and system appearance persist on the device. Gemini remains disabled. No added runtime dependencies.

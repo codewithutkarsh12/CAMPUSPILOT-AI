@@ -48,3 +48,19 @@ test('semester feasibility, subject switching and local action-plan download',as
  await lab.getByRole('button',{name:'Reset forecast'}).click();await expect(lab.getByLabel('Remaining lectures')).toHaveValue('10');
  const download=page.waitForEvent('download');await page.getByRole('button',{name:'Download action plan (.txt)'}).click();expect((await download).suggestedFilename()).toBe('campuspilot-action-plan.txt');
 });
+
+test('calendar, recorded trends, theme persistence and system dark mode',async({page})=>{
+ await page.goto('/workspace?demo=1');await expect(page.getByRole('button',{name:'Load demo'})).toBeEnabled();
+ const cal=page.locator('#calendar');await expect(cal.getByRole('heading',{name:'Deadline calendar'})).toBeVisible();
+ await cal.getByRole('button',{name:'Next month'}).click();await cal.getByRole('button',{name:'Today',exact:true}).click();
+ await cal.getByRole('button',{name:'Use date for new deadline'}).click();await expect(page.locator('#deadline-title')).toBeFocused();
+ await page.getByLabel('Assignment or exam').fill('Calendar exam');await page.getByRole('button',{name:'Add deadline'}).click();await expect(page.getByRole('heading',{name:'Calendar exam'})).toBeVisible();
+ await expect(cal.getByText('Calendar exam')).toBeVisible();
+ await page.getByRole('button',{name:'Mark attended Software Engineering'}).click();await expect(page.getByRole('img',{name:/Attendance trend for Software Engineering/})).toBeVisible();
+ await page.locator('#analytics').getByText('Recorded attendance data',{exact:false}).click();await expect(page.locator('#analytics tbody tr')).toHaveCount(2);
+ await page.getByLabel('Appearance').selectOption('dark');await expect(page.locator('html')).toHaveAttribute('data-theme','dark');
+ await page.reload();await expect(page.getByLabel('Appearance')).toHaveValue('dark');await expect(page.getByRole('img',{name:/Attendance trend for Software Engineering/})).toBeVisible();await expect(cal.getByText('Calendar exam')).toBeVisible();
+ const dark=await new AxeBuilder({page}).withTags(['wcag2a','wcag2aa','wcag21aa','wcag22aa']).analyze();expect(dark.violations.map(v=>v.id)).toEqual([]);
+ await page.emulateMedia({colorScheme:'dark'});await page.getByLabel('Appearance').selectOption('system');await expect(page.locator('html')).toHaveAttribute('data-theme','system');expect(await page.evaluate(()=>getComputedStyle(document.documentElement).colorScheme)).toBe('dark');
+ await page.getByLabel('Appearance').selectOption('light');expect(await page.evaluate(()=>getComputedStyle(document.documentElement).colorScheme)).toBe('light');
+});
