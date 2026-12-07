@@ -13,3 +13,6 @@ AI-assisted original implementation; organizer development authorization reporte
 
 ## Live application
 https://campuspilot-ai-ten.vercel.app — production deployment of commit d5e05e0bd6a560320279f9843f0b2889c6a141df, verified public HTTP 200 and working academic plan API.
+
+## V2 — Flight plan
+The public landing at `/` introduces the recovery scenario. `/workspace` is the working app, `/workspace?demo=1` loads a clearly labeled demonstration and asks before replacing existing records. Existing local storage is preserved. SEO routes include sitemap, robots, icon, social card and a custom 404. See docs/DESIGN.md and docs/V2-REVIEW.md.
