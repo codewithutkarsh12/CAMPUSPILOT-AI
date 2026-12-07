@@ -85,3 +85,12 @@ test('landing dark and light themes pass automated accessibility',async({page})=
  await page.getByRole('link',{name:'Get started'}).click();await expect(page.getByLabel('Appearance')).toHaveValue('dark');
  await page.getByLabel('Appearance').selectOption('light');await expect(page.locator('html')).toHaveAttribute('data-theme','light');
 });
+
+test('coaching minimizes transmitted records and browser security headers are present',async({page})=>{
+ const response=await page.goto('/workspace?demo=1');expect(response?.headers()['content-security-policy']).toContain("script-src-attr 'none'");expect(response?.headers()['cross-origin-opener-policy']).toBe('same-origin');
+ await expect(page.getByRole('button',{name:'Load demo'})).toBeEnabled();
+ const requestPromise=page.waitForRequest(r=>r.url().endsWith('/api/plan'));
+ await page.getByRole('button',{name:'Generate coaching advice'}).click();
+ const payload=(await requestPromise).postData()??'';expect(payload).not.toContain('Software Engineering');expect(payload).not.toContain('SQL practice');expect(payload).not.toContain('history');expect(payload).not.toContain('dueDate');
+ await expect(page.getByText('Refreshed · Rules engine')).toBeVisible();
+});

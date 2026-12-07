@@ -22,3 +22,6 @@ The semester forecast calculates the minimum attendance required by the end of t
 
 ## V4 — Calendar, attendance analytics and adaptive appearance
 Legacy relative deadlines migrate to fixed local calendar dates on first load. Date urgency refreshes on focus and every 30 seconds while open. Calendar browsing is local, not connected to Google Calendar. Attendance snapshots begin at migration or record creation; at most 100 per subject, with actual updates shown as a trend. Light, dark and system appearance persist on the device. Gemini remains disabled. No added runtime dependencies.
+
+## V5 — Security hardening
+Coaching sends numerical values with request-local aliases; no real subject/task names, persistent identifiers, dates or histories. The public API is deliberately rules-only, even if a provider flag is set. It enforces exact JSON media type, request origin/browser metadata checks, a 32 KiB streaming body cap, a five-second body-read deadline and a per-instance request/concurrency gate. See docs/SECURITY.md for the scope and residual risks.
