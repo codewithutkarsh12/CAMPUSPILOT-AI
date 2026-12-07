@@ -64,3 +64,24 @@ test('calendar, recorded trends, theme persistence and system dark mode',async({
  await page.emulateMedia({colorScheme:'dark'});await page.getByLabel('Appearance').selectOption('system');await expect(page.locator('html')).toHaveAttribute('data-theme','system');expect(await page.evaluate(()=>getComputedStyle(document.documentElement).colorScheme)).toBe('dark');
  await page.getByLabel('Appearance').selectOption('light');expect(await page.evaluate(()=>getComputedStyle(document.documentElement).colorScheme)).toBe('light');
 });
+
+test('absolute deadlines remain fixed across device midnight and can be edited',async({page})=>{
+ await page.clock.setFixedTime(new Date('2026-12-07T12:00:00Z'));
+ await page.goto('/workspace?demo=1');
+ await expect(page.getByRole('button',{name:'Load demo'})).toBeEnabled();
+ const task=page.locator('.task').filter({has:page.getByRole('heading',{name:'Software Engineering assignment'})});
+ const date=await task.locator('input[type=date]').inputValue();
+ await page.clock.setFixedTime(new Date('2026-12-10T12:00:00Z'));
+ await page.evaluate(()=>window.dispatchEvent(new Event('focus')));
+ await expect(task.locator('.tag')).toHaveText('Overdue');
+ await expect(task.locator('input[type=date]')).toHaveValue(date);
+ await task.getByLabel('Reschedule Software Engineering assignment').fill('2026-12-20');
+ await expect(task.locator('.tag')).toHaveText('10d');
+ await page.reload();await expect(task.locator('input[type=date]')).toHaveValue('2026-12-20');
+});
+test('landing dark and light themes pass automated accessibility',async({page})=>{
+ await page.goto('/');await page.getByLabel('Appearance').selectOption('dark');
+ const result=await new AxeBuilder({page}).withTags(['wcag2a','wcag2aa','wcag21aa','wcag22aa']).analyze();expect(result.violations.map(v=>v.id)).toEqual([]);
+ await page.getByRole('link',{name:'Get started'}).click();await expect(page.getByLabel('Appearance')).toHaveValue('dark');
+ await page.getByLabel('Appearance').selectOption('light');await expect(page.locator('html')).toHaveAttribute('data-theme','light');
+});
