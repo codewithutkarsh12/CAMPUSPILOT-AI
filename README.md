@@ -10,3 +10,6 @@ Attendance policy is user-entered. Future class availability is unknown. Deadlin
 npm test; npm run test:coverage; npm run typecheck; npm run build; npm audit --omit=dev; npx playwright install chromium; npm run test:e2e. See docs/EVIDENCE.md for recorded results and limits.
 ## Disclosure
 AI-assisted original implementation; organizer development authorization reported by participant. Confirm all remaining competition rules before submission. No automatic submission.
+
+## Live application
+https://campuspilot-ai-ten.vercel.app — production deployment of commit d5e05e0bd6a560320279f9843f0b2889c6a141df, verified public HTTP 200 and working academic plan API.
