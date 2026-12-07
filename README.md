@@ -16,3 +16,6 @@ https://campuspilot-ai-ten.vercel.app — production deployment of commit d5e05e
 
 ## V2 — Flight plan
 The public landing at `/` introduces the recovery scenario. `/workspace` is the working app, `/workspace?demo=1` loads a clearly labeled demonstration and asks before replacing existing records. Existing local storage is preserved. SEO routes include sitemap, robots, icon, social card and a custom 404. See docs/DESIGN.md and docs/V2-REVIEW.md.
+
+## V3 — Semester feasibility
+The semester forecast calculates the minimum attendance required by the end of the estimated remaining classes, maximum hypothetical absences, achievable best case and projected final attendance. Estimates are explicitly not official allowances. Compare options without changing recorded attendance. Download a plain-text action plan locally. No new runtime dependencies or external service access.

@@ -37,3 +37,14 @@ test('mobile layouts, touch workflow and automated accessibility',async({browser
  const desktopContext=await browser.newContext();const desktop=await desktopContext.newPage();for(const route of ['/','/workspace?demo=1']){await desktop.goto(route);if(route.includes('workspace'))await expect(desktop.getByRole('button',{name:'Load demo'})).toBeEnabled();for(const width of [320,375,390,768,1024,1440]){await desktop.setViewportSize({width,height:900});expect(await desktop.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBeTruthy()}await desktop.setViewportSize({width:390,height:844});const results=await new AxeBuilder({page:desktop}).withTags(['wcag2a','wcag2aa','wcag21aa','wcag22aa']).analyze();expect(results.violations.map(v=>v.id)).toEqual([])}await desktopContext.close();
 });
 test('SEO and 404 routes',async({page,request})=>{await page.goto('/');await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href','https://campuspilot-ai-ten.vercel.app');for(const path of ['/robots.txt','/sitemap.xml','/icon.svg','/opengraph-image'])expect((await request.get(path)).status()).toBe(200);await page.goto('/not-a-campus-route');await expect(page.getByRole('heading',{name:'Off course?'})).toBeVisible();await page.getByRole('link',{name:'Return home'}).click();await expect(page.getByRole('heading',{level:1})).toContainText('Your semester')});
+
+test('semester feasibility, subject switching and local action-plan download',async({page})=>{
+ await page.goto('/workspace?demo=1');await expect(page.getByRole('heading',{name:'Can I still reach my target?'})).toBeVisible();
+ const lab=page.locator('#forecast');
+ await expect(lab.getByRole('heading',{name:'Attend 1 more planned lecture.'})).toBeVisible();
+ await lab.getByRole('button',{name:'Compare perfect attendance'}).click();await expect(lab.getByRole('heading',{name:'Your plan meets the target.'})).toBeVisible();
+ await lab.getByLabel('Remaining lectures').fill('4');await expect(lab.getByRole('heading',{name:'Even perfect future attendance is insufficient.'})).toBeVisible();
+ await lab.getByLabel('Forecast subject').selectOption('s2');await expect(lab.getByRole('heading',{name:'Your plan meets the target.'})).toBeVisible();
+ await lab.getByRole('button',{name:'Reset forecast'}).click();await expect(lab.getByLabel('Remaining lectures')).toHaveValue('10');
+ const download=page.waitForEvent('download');await page.getByRole('button',{name:'Download action plan (.txt)'}).click();expect((await download).suggestedFilename()).toBe('campuspilot-action-plan.txt');
+});
