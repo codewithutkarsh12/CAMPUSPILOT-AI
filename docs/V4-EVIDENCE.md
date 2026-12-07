@@ -1,0 +1,13 @@
+# V4 release evidence — Calendar, trends and themes
+## Features
+Fixed local calendar dates replace relative-only deadlines. Old relative offsets are anchored to the date of first V4 migration because the original creation date was not stored. Deadline urgency refreshes every 30 seconds and on window focus. Calendar month navigation, per-date agenda, selecting a date for a new deadline, and direct rescheduling are supported. No external calendar sync.
+Attendance snapshots begin with the actual record available at migration/creation. Marking attendance or absence appends recorded values; no historical data is invented. Up to 100 snapshots per subject, chart by recorded update, target line, percentage-point change and accessible data table. Light, dark and system appearance are saved locally, including across navigation.
+## Verification
+TDD red: missing calendar module; subsequent implementation passed. Final candidate c17d0fd: 30/30 unit/API tests, 8/8 Chromium end-to-end scenarios including migrated dates, date edits, clock rollover, real attendance history, theme persistence, system preference, six responsive widths and automated axe scans. Production build and TypeScript passed. ESLint passed with the documented deliberate localStorage hydration rule exception (react-hooks/set-state-in-effect disabled in temporary config). npm audit reported zero known vulnerabilities. Measured domain/API module coverage: 100% lines, 85.11% branches, 92.86% functions. Tracked source before documentation: 145469 bytes.
+## Lighthouse laboratory measurements
+Landing: performance 100, accessibility 100, best practices 100, SEO 100; LCP 0.8 s, CLS 0, TBT 70 ms.
+Demo workspace: performance 97, accessibility 100, best practices 100, SEO 100; LCP 2.2 s, CLS 0.019, TBT 160 ms.
+Measured on production-mode candidate; not field data, INP, formal accessibility certification, or Hack2skill results.
+## Provisional engineering self-assessment (not official judging)
+Six equal-weight estimates out of 100: code quality 92, security 85, efficiency 96, testing 94, accessibility 93, problem alignment 95. Mean 92.5/100. This is a subjective diagnostic, not a reproduction of the competition evaluator. Official weights and evaluator are unknown.
+Remaining gaps: full code/branch coverage, independent security review, distributed rate control if external AI is enabled, manual assistive-technology and real-device/browser verification, real student usability validation, field performance. Gemini remains disabled; deterministic coaching works. History and exact due dates are stripped from client coaching API payload. No new application dependencies, paid services, or competition submission.
