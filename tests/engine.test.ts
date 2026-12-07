@@ -1,0 +1,11 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {attendance,plan,validate} from '../src/lib/engine.ts';
+test('36 of 50 requires six attended lectures',()=>assert.equal(attendance(36,50,75,0).recover,6));
+test('missing two lectures increases recovery to twelve',()=>assert.equal(attendance(36,50,75,2).recover,12));
+test('perfect target cannot be recovered after missing class',()=>assert.equal(attendance(9,10,100,0).recover,null));
+test('zero classes means no measured attendance',()=>assert.equal(attendance(0,0,75,0).percent,null));
+test('reject impossible records',()=>assert.throws(()=>attendance(12,10,75,0)));
+test('urgent work is prioritized and budget respected',()=>{const p=plan({subjects:[],tasks:[{id:'a',title:'later',days:8,minutes:90,priority:1},{id:'b',title:'urgent',days:0,minutes:90,priority:3}],budget:100,missed:0});assert.equal(p.schedule[0].id,'b');assert.equal(p.schedule.reduce((a,b)=>a+b.allocated,0),100);assert.equal(p.remaining,80)});
+test('reject unknown fields and excessive budget',()=>{assert.throws(()=>validate({subjects:[],tasks:[],budget:100,missed:0,extra:1}));assert.throws(()=>validate({subjects:[],tasks:[],budget:9999,missed:0}))});
+test('reject duplicate IDs',()=>assert.throws(()=>validate({subjects:[{id:'a',name:'Math',attended:1,total:2,target:75},{id:'a',name:'CS',attended:1,total:2,target:75}],tasks:[],budget:100,missed:0})));

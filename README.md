@@ -1,1 +1,12 @@
-# CAMPUSPILOT-AI
+# CampusPilot AI
+Campus vertical — independent student academic decision support. Students can record class attendance, simulate missed lectures, calculate recovery, rank deadlines, allocate study time and request contextual coaching.
+## Run
+Node 22.16+ or 24, npm ci, npm run dev. For production npm run build and npm start.
+## Architecture
+Next.js App Router / React / TypeScript; pure validated domain engine shared by browser and API; localStorage persistence; POST /api/plan returns calculated plan and optional Gemini explanation. Gemini disabled by default; use a permitted free-tier key and model via server-only environment settings. No database or login needed. Demo records are synthetic. Do not enter sensitive personal data.
+## Assumptions
+Attendance policy is user-entered. Future class availability is unknown. Deadline offsets are manually managed rather than synced with a calendar. Study allocation is a deterministic earliest-deadline-first heuristic, not a claim of globally optimal scheduling. AI explanations are supplementary, never the calculation authority. Per-instance request cap is best effort, not distributed abuse protection; do not enable external AI publicly without provider quota and stronger rate controls. Browser storage may fail or be cleared. No claims of institutional endorsement, official score or real-world adoption.
+## Verification
+npm test; npm run test:coverage; npm run typecheck; npm run build; npm audit --omit=dev; npx playwright install chromium; npm run test:e2e. See docs/EVIDENCE.md for recorded results and limits.
+## Disclosure
+AI-assisted original implementation; organizer development authorization reported by participant. Confirm all remaining competition rules before submission. No automatic submission.
