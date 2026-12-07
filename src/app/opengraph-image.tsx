@@ -1,0 +1,3 @@
+import {ImageResponse} from 'next/og';
+export const size={width:1200,height:630};export const contentType='image/png';export const alt='CampusPilot AI — Academic flight plan';
+export default function Image(){return new ImageResponse(<div style={{display:'flex',flexDirection:'column',justifyContent:'space-between',background:'#182d32',color:'#e8f2d0',padding:72,width:'100%',height:'100%',fontSize:42}}><div style={{display:'flex',fontSize:30}}>CAMPUSPILOT AI / ACADEMIC FLIGHT PLAN</div><div style={{display:'flex',fontSize:88,fontWeight:700,lineHeight:1.05}}>Your semester.<br/>In your control.</div><div style={{display:'flex',fontSize:34,color:'#fff'}}>Track attendance · Simulate decisions · Plan study time</div></div>,size)}

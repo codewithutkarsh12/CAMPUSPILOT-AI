@@ -1,22 +1,39 @@
 import {test,expect} from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
-test('demo, scenario, attendance, study, API and persistence',async({page})=>{
- const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));
- await page.goto('/');await page.getByRole('button',{name:'Load demo'}).click();
+test('landing links, demo, decision lab and persistence',async({page})=>{
+ const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));page.on('console',m=>{if(m.type()==='error')errors.push(m.text())});
+ await page.goto('/');await expect(page.getByRole('heading',{level:1})).toContainText('Your semester');
+ await page.getByRole('link',{name:'Explore live demo'}).click();
  await expect(page.getByText('6 consecutive attended lectures needed to reach 75%.')).toBeVisible();
  await page.locator('#missed').focus();await page.keyboard.press('ArrowRight');await page.keyboard.press('ArrowRight');
  await expect(page.getByText('12 consecutive attended lectures needed to reach 75%.')).toBeVisible();
- await page.getByRole('button',{name:'Mark attended Software Engineering'}).click();
- await expect(page.getByText('37/51 · target 75%')).toBeVisible();
+ await page.getByRole('button',{name:'Reset scenario'}).click();await expect(page.locator('#missed')).toHaveValue('0');
+ await page.getByRole('button',{name:'Miss one more'}).click();await expect(page.locator('#missed')).toHaveValue('1');
+ await page.getByRole('button',{name:'Mark attended Software Engineering'}).click();await expect(page.getByText('37/51 · target 75%')).toBeVisible();
+ await page.getByRole('button',{name:'Mark missed Software Engineering'}).click();await expect(page.getByText('37/52 · target 75%')).toBeVisible();
  const api=page.waitForResponse(r=>r.url().endsWith('/api/plan'));
  await page.getByRole('button',{name:'Generate coaching advice'}).click();expect((await api).status()).toBe(200);
- await expect(page.getByRole('button',{name:'Generate coaching advice'})).toBeEnabled();
- await page.reload();await expect(page.getByText('37/51 · target 75%')).toBeVisible();
+ await expect(page.getByText('Refreshed · Rules engine')).toBeVisible();
+ await page.reload();await expect(page.getByText('37/52 · target 75%')).toBeVisible();
  expect(errors).toEqual([]);
 });
-test('mobile layouts have no document overflow and axe checks',async({page})=>{
- await page.goto('/');await page.getByRole('button',{name:'Load demo'}).click();
- for(const width of [320,375,390,768,1024,1440]){await page.setViewportSize({width,height:900});expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBeTruthy()}
- await page.setViewportSize({width:390,height:844});
- const results=await new AxeBuilder({page}).withTags(['wcag2a','wcag2aa','wcag21aa','wcag22aa']).analyze();expect(results.violations.map(v=>v.id)).toEqual([]);
+test('all data actions, input validation, confirmation, and undo',async({page})=>{
+ await page.goto('/workspace');await expect(page.getByRole('button',{name:'Load demo'})).toBeEnabled();
+ await page.getByLabel('Subject name').fill('Mathematics');await page.getByLabel('Attended',{exact:true}).fill('36');await page.getByLabel('Total',{exact:true}).fill('50');
+ await page.getByRole('button',{name:'Add subject'}).click();await expect(page.getByRole('heading',{name:'Mathematics'})).toBeVisible();
+ await page.getByLabel('Subject name').fill('Invalid');await page.getByLabel('Attended',{exact:true}).fill('51');await page.getByLabel('Total',{exact:true}).fill('50');await page.getByRole('button',{name:'Add subject'}).click();await expect(page.getByRole('alert')).toBeVisible();
+ await page.getByRole('button',{name:'Remove Mathematics'}).click();await expect(page.getByRole('heading',{name:'Mathematics'})).toHaveCount(0);await page.getByRole('button',{name:'Undo'}).click();await expect(page.getByRole('heading',{name:'Mathematics'})).toBeVisible();
+ await page.getByLabel('Assignment or exam').fill('SQL exam');await page.getByLabel('Days until due').fill('0');await page.getByLabel('Minutes',{exact:true}).fill('60');await page.getByRole('button',{name:'Add deadline'}).click();await expect(page.getByRole('heading',{name:'SQL exam'})).toBeVisible();
+ await page.getByRole('button',{name:'Move SQL exam one day later'}).click();await expect(page.locator('.task .tag')).toHaveText('1d');await page.getByLabel('Study time available (minutes)').fill('30');await expect(page.locator('.plan-number')).toContainText('30 / 30');
+ await page.getByRole('button',{name:'Complete SQL exam'}).click();await expect(page.getByRole('heading',{name:'SQL exam'})).toHaveCount(0);await page.getByRole('button',{name:'Undo'}).click();await expect(page.getByRole('heading',{name:'SQL exam'})).toBeVisible();
+ await page.getByRole('button',{name:'Load demo'}).click();await page.getByRole('button',{name:'Cancel'}).click();await expect(page.getByRole('heading',{name:'Mathematics'})).toBeVisible();
+ await page.getByRole('button',{name:'Load demo'}).click();await page.getByRole('button',{name:'Confirm demo'}).click();await expect(page.getByRole('heading',{name:'Software Engineering'}).first()).toBeVisible();
+ await page.getByRole('button',{name:'Reset',exact:true}).click();await page.getByRole('button',{name:'Confirm reset'}).click();await expect(page.getByText('Add a subject or load the demo to start.')).toBeVisible();
 });
+test('mobile layouts, touch workflow and automated accessibility',async({browser})=>{
+ const context=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true,deviceScaleFactor:2});
+ const page=await context.newPage();await page.goto('/');await page.getByRole('link',{name:'Explore live demo'}).tap();await expect(page.getByText('6 consecutive attended lectures needed to reach 75%.')).toBeVisible();
+ await page.getByRole('button',{name:'Miss one more'}).tap();await expect(page.locator('#missed')).toHaveValue('1');await context.close();
+ const desktop=await browser.newPage();for(const route of ['/','/workspace?demo=1']){await desktop.goto(route);if(route.includes('workspace'))await expect(desktop.getByRole('button',{name:'Load demo'})).toBeEnabled();for(const width of [320,375,390,768,1024,1440]){await desktop.setViewportSize({width,height:900});expect(await desktop.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBeTruthy()}await desktop.setViewportSize({width:390,height:844});const results=await new AxeBuilder({page:desktop}).withTags(['wcag2a','wcag2aa','wcag21aa','wcag22aa']).analyze();expect(results.violations.map(v=>v.id)).toEqual([])}await desktop.close();
+});
+test('SEO and 404 routes',async({page,request})=>{await page.goto('/');await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href','https://campuspilot-ai-ten.vercel.app');for(const path of ['/robots.txt','/sitemap.xml','/icon.svg','/opengraph-image'])expect((await request.get(path)).status()).toBe(200);await page.goto('/not-a-campus-route');await expect(page.getByRole('heading',{name:'Off course?'})).toBeVisible();await page.getByRole('link',{name:'Return home'}).click();await expect(page.getByRole('heading',{level:1})).toContainText('Your semester')});

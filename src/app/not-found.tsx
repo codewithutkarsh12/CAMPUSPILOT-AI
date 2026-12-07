@@ -1,0 +1,2 @@
+import Link from 'next/link';
+export default function NotFound(){return <main style={{maxWidth:680,margin:'auto',padding:'80px 24px'}}><p className="eyebrow">CAMPUSPILOT / 404</p><h1 style={{fontSize:54,margin:'20px 0'}}>Off course?</h1><p style={{marginBottom:24}}>This page does not exist. Return to the home page or open your academic workspace.</p><div className="hero-actions"><Link className="cta" href="/">Return home</Link><Link className="secondary-cta" href="/workspace">Open workspace</Link></div></main>}
