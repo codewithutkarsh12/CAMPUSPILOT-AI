@@ -34,5 +34,5 @@ export function plan(raw:Input){
 type Result=ReturnType<typeof plan>;
 export function fallback(p:Result){
  const atRisk=p.risks.some(s=>s.recover===null||(s.recover??0)>0);
- return [atRisk?'Protect attendance first: prioritize classes below their target.':'Review attendance regularly and maintain your target.',p.schedule.length?'Complete the highest-ranked deadline first.':'Add an assignment or exam to build a study plan.',p.remaining?'Your available time cannot cover all work. Reschedule or add study time.':'Your planned workload fits the available study time.'].join(' ');
+ return [atRisk?'Protect attendance first: prioritize classes below their target.':p.risks.some(s=>s.projected===null)?'Record actual lectures before assessing unmeasured attendance.':'Review attendance regularly and maintain your target.',p.schedule.length?'Complete the highest-ranked deadline first.':'Add an assignment or exam to build a study plan.',p.remaining?'Your available time cannot cover all work. Reschedule or add study time.':'Your planned workload fits the available study time.'].join(' ');
 }
