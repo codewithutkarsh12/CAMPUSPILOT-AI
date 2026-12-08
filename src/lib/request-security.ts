@@ -41,5 +41,11 @@ export async function readBoundedJSON(req:Request,timeoutMs=5000):Promise<unknow
   return JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(bytes.subarray(0,size))) as unknown;
  };
  try{return await Promise.race([read(),new Promise<never>((_,reject)=>{timer=setTimeout(()=>reject(new RequestError(408,'Request timed out')),timeoutMs)})])}
- finally{if(timer!==undefined)clearTimeout(timer);if(!complete){void reader.cancel().catch(()=>{})}else{reader.releaseLock()}}
+ finally{
+  if(timer!==undefined)clearTimeout(timer);
+  // Cancel incomplete streams without waiting for an upstream cancel handler.
+  // Always release our reader, including on timeouts and transport failures.
+  try{if(!complete)void reader.cancel().catch(()=>{})}
+  finally{reader.releaseLock()}
+ }
 }
